@@ -1,11 +1,11 @@
-# Silicon_Notebook
-Code that works on my breadboard, theoretically!
+# silicon notebook
 
-This repository is my daily workspace for ECE experiments.
+dumping ground for my hardware and low-level stuff. mostly rtl, bare-metal c, and whatever else survives synthesis.
 
-### Directory Structure
-* **/verilog**: Combinational and sequential logic designs.
-* **/embedded**: Bare-metal C/C++ code for ESP32 and LPC2148.
-* **/fpga-projects**: Complex architectures (e.g., K-Means accelerator).
-* **/python-tools**: Scripts for data simulation, YOLO, and optimization.
-* **/docs**: Datasheets, pinout diagrams, and architectural notes.
+## what's in here
+
+- `kmeans/` — hardware k-means
+- `emeans/` — hardware e-means
+- `embedded/` — bootloaders, startup files, and other pre-`main()` plumbing
+
+each folder has its own notes (if i remembered to write them).
