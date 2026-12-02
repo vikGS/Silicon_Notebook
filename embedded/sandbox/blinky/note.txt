@@ -1,0 +1,8 @@
+// clock register RCC AHB1ENR  BASE ADDRESS + OFFSET = 0x40023800+ 0x30
+// bits 0 to 8 gpio A to E 
+
+//led reg : PB0 ,PB7 , PB14 
+// so enable clock to gpio port b (GPIO B base addr = 0x40020400)
+//now in MODER reg offset : 0x00(responsible for deciding as input or output )
+//for reference manual we get that BSRR REG used for writing into output data reg .
+// base addr of BSRR =0x14
