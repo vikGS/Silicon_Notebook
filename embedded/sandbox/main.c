@@ -1,6 +1,13 @@
-//minimal firmware 
+int main(void){
+    return 0;
+}
 __attribute__((noreturn,naked)) void _reset (void){
-    for(;;) (void) 0; //infinite loop 
+    extern long _sbss,_ebss,_sdata,_edata,_sidata;
+    for(long *dst=&_sbss;dst<&_ebss;dst++) *dst=0;
+    for(long *dst=&_sdata,*src=&_sidata;dst<&_edata;) *dst++=*src++;
+
+    main();
+    for(;;) (void)0;
 
 }
 //noreturn : the function wont return
