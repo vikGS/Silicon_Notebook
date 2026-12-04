@@ -3,4 +3,6 @@ mach create
 machine LoadPlatformDescription @platforms/cpus/stm32f429.repl
 sysbus LoadELF @firmware.elf
 sysbus.cpu VectorTableOffset 0x08000000
+sysbus LogPeripheralAccess sysbus.rcc true
+
 start
