@@ -1,0 +1,24 @@
+looking about uart in user manual tells us that 
+PD8 TX 
+PD9 RX
+
+lets config USART1 that is on APB2 . 
+PA9 - TX
+PA10 - RX
+
+now i should enable clock to those pins / or to port . GPIO A 
+address offset :0x30
+RCC BASE ADDR :0x4002 3800 
+
+now clock for the usart .
+Address offset: 0x34
+
+base addr of usart1 :0x4001 1000 
+
+bit four of APB2ENR REG enables clock to usart1 
+
+and setting alternate function for the pins pa9 and pa10;
+
+now setting baud rate , for that i would need the speeds of freqa of my peripheral clock APB2
+
+in rcc reset and clock section 
