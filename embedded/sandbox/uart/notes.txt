@@ -21,4 +21,37 @@ and setting alternate function for the pins pa9 and pa10;
 
 now setting baud rate , for that i would need the speeds of freqa of my peripheral clock APB2
 
-in rcc reset and clock section 
+in rcc reset and clock section pclk 2 
+
+to set which alternate function for the chosen funcitons . see the bit mapping of GPIO_AFR register .
+in rm i can see that gpio_afrh reg has values from 0 to 15 . now what value maps to what function is given in datasheet . 
+usart1 is AF7 :(0111)
+
+so for PA9 and PA10 ,bits 4:7 and 8:11 is to be written 0111.
+
+finding the max clock freq of APB2 ,APB1 , AHB ,ETC 
+AHB - 180MHz
+APB2 - 90MHz
+APB1 - 45MHz
+
+from usart reg map , we can see that the USART_BRR reg can be used to set the baude rate{
+    integer value + fracitional value
+    Bits 15:4  +  Bits 3:0
+
+    calculation = now understand the analogy 
+    check the clock after reset . for usart1 its APB2 which runs at 16Mhz after reset 
+    that is 16 Million ticks per sec
+    and for a baud rate of 115200 (that is each bit lasts for 1/115200 =8.68 micro sec)
+    therefore for a single tick for a bit to be configured . 
+    ticks/sec * sec/bit = tick /bit 
+    16000000/115200
+    which is 138.888889
+    rounding off to 139 and setting the mantissa to 139
+ 
+}
+bit 13 of USART_CR1 (CONTROL REGISTER ) = ENABLE 
+bit 12 M word lenght : value 0: 1 Start bit, 8 Data bits, n Stop bit
+Bit 3TE: Transmitter enable  // 1 for enable
+Bit 2RE: Receiver enable  // 1 for enable
+
+
