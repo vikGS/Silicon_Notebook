@@ -55,3 +55,10 @@ Bit 3TE: Transmitter enable  // 1 for enable
 Bit 2RE: Receiver enable  // 1 for enable
 
 
+
+
+finally every setup is done 
+now Rx and Tx 
+
+to rcieve check bit 5 of the SR . which is 1 if data is ready to be read 
+to transmit check bit 7 . if data is transimitted the value is 1 . so the next ransimissin can occur .

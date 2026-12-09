@@ -1,0 +1,48 @@
+today im implementing interrupt- driven usart1 
+
+first what we are trying to do . 
+instead of uart reception waiting in a loop , we let it raise an interrupt request to the cpu if a char arrives . 
+this lets other tasks run .
+
+conditions for interrupt req (IRQ) -
+RXNEIE=1, RXNE =1, NVIC NIVC_ISER bit set , and PRIMASK =0 
+
+
+
+flow 
+1.if byte in DR rxne=1 , interrupt raise in rxneie(rxen interrupt enable)
+2.usart1 irq enabled in NIVC_ISER1
+3.nvic sets it pending 
+4.the contents of the current execution(R0-R3, R12, LR ,PC, xPSR) is pushed to the stack and sets LR = ESC_RETURN and the starting address of the interrup handler is loaded onto the pc 
+  i.e the number (16+37)= 53 in IVT
+
+5.reads SR and DR (clears rxne and ore )
+6.byte pushed to ring buffer 
+7.ISR returns - EXC_RETURN in PC - hardware unstacks - main resumes
+8. main takes the byte when its ready ..
+
+
+data from manual:
+NIVC_ISER bit 37 enables interrupt for usart1{
+    address : offset oxE000E100 + (0x04*1)=0xE000E104
+    1u<<5 
+}
+
+set reg USART1_CR1 bit 5 to 1 (RXNEIE)  {
+    raises interrupt when rxne is 1 or ore is 1,
+    1u<<5
+}
+
+i must include the starting address of the handler function in tab[]
+
+and create a function USART_HANDLER() in main {
+    which reads SR and DR 
+    pushes into the ring buffer 
+    returns to main 
+}
+
+main {
+    include a code to access the ring buffer and take the written byte 
+}
+
+
