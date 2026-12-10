@@ -1,10 +1,10 @@
 mach clear
 mach create
-machine LoadPlatformDescription @nucleo_f429.repl
+machine LoadPlatformDescription @nucleo_f446re_custom.repl
 sysbus LoadELF @firmware.elf
 sysbus.cpu VectorTableOffset 0x08000000
 sysbus LogPeripheralAccess sysbus.rcc true
 emulation CreateServerSocketTerminal 3456 "term" false
-connector Connect sysbus.usart1 term
+connector Connect sysbus.usart2 term
 
 start
