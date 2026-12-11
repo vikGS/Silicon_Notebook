@@ -73,9 +73,16 @@ char UARTRX (void){
     return c;
 }
 
+void UARTTX(char c ){
+    if((UART2->SR&80)!=0){
+        UART2->DR=c;
+    }
+}
+
 void usart2_handler (void){
 
     char s = UARTRX();
+    UARTTX(s);
     on=!on;
 
 }

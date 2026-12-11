@@ -1,0 +1,16 @@
+mach clear
+mach create
+machine LoadPlatformDescription @nucleo_f446re_custom.repl
+
+macro reset
+"""
+    sysbus LoadELF @firmware.elf
+    sysbus.cpu VectorTableOffset 0x08000000
+"""
+runMacro $reset
+
+sysbus LogPeripheralAccess sysbus.rcc true
+showAnalyzer sysbus.usart2
+
+machine StartGdbServer 3333
+start

@@ -12,4 +12,4 @@ main.o: main.c
 	arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -c main.c
 
 sim: firmware.elf $(SIM_SCRIPT)
-	renode --console $(SIM_SCRIPT)
+	-ulimit -c 0; renode --console run.resc; stty sane

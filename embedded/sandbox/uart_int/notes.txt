@@ -1,48 +1,50 @@
-today im implementing interrupt- driven usart1 
+> written for the NUCLEO-F446RE (USART2 on PA2/PA3 = ST-LINK VCP, LD2 on PA5)
 
-first what we are trying to do . 
-instead of uart reception waiting in a loop , we let it raise an interrupt request to the cpu if a char arrives . 
-this lets other tasks run .
+today im implementing interrupt-driven usart2
+
+first what we are trying to do.
+instead of uart reception waiting in a loop, we let it raise an interrupt request to the cpu when a char arrives.
+this lets other tasks run.
 
 conditions for interrupt req (IRQ) -
-RXNEIE=1, RXNE =1, NVIC NIVC_ISER bit set , and PRIMASK =0 
+USART2 clock on (APB1ENR bit 17), UE=1, RE=1, RXNEIE=1, RXNE=1, NVIC_ISER bit set, and PRIMASK=0
 
 
-
-flow 
-1.if byte in DR rxne=1 , interrupt raise in rxneie(rxen interrupt enable)
-2.usart1 irq enabled in NIVC_ISER1
-3.nvic sets it pending 
-4.the contents of the current execution(R0-R3, R12, LR ,PC, xPSR) is pushed to the stack and sets LR = ESC_RETURN and the starting address of the interrup handler is loaded onto the pc 
-  i.e the number (16+37)= 53 in IVT
-
-5.reads SR and DR (clears rxne and ore )
-6.byte pushed to ring buffer 
-7.ISR returns - EXC_RETURN in PC - hardware unstacks - main resumes
-8. main takes the byte when its ready ..
+flow
+1. byte arrives in DR → rxne=1 → since rxneie=1 (rxne interrupt enable), usart2 raises its IRQ line
+2. nvic marks irq 38 pending
+3. irq 38 is enabled in NVIC_ISER1 and PRIMASK=0 → cpu takes the exception
+4. hardware pushes the current context (R0-R3, R12, LR, PC, xPSR) onto the stack, sets LR = EXC_RETURN (0xFFFFFFF9),
+   and loads PC with the handler address from the vector table
+   i.e. index (16+38) = 54 in IVT → offset 54*4 = 0xD8
+5. handler reads SR then DR (DR read clears rxne; SR-then-DR clears ore)
+6. byte pushed to ring buffer
+7. ISR returns - EXC_RETURN goes into PC - hardware unstacks - the interrupted code resumes
+8. main takes the byte when its ready
 
 
 data from manual:
-NIVC_ISER bit 37 enables interrupt for usart1{
-    address : offset oxE000E100 + (0x04*1)=0xE000E104
-    1u<<5 
+NVIC_ISER bit for irq 38 (usart2) {
+    register: 38 >> 5 = 1 → ISER1
+    address : 0xE000E100 + (0x04*1) = 0xE000E104
+    bit     : 38 & 31 = 6 → 1u<<6
+    write with = (write-1-to-set)
 }
 
-set reg USART1_CR1 bit 5 to 1 (RXNEIE)  {
+set reg USART2_CR1 bit 5 to 1 (RXNEIE) {
     raises interrupt when rxne is 1 or ore is 1,
     1u<<5
 }
 
-i must include the starting address of the handler function in tab[]
+i must put the handler function's address in tab[] at index 54
+(the linker sets the thumb bit, so the entry reads address+1)
 
-and create a function USART_HANDLER() in main {
-    which reads SR and DR 
-    pushes into the ring buffer 
-    returns to main 
+and create a function usart2_handler() at file level (not inside main) {
+    reads SR and DR
+    pushes into the ring buffer
+    returns (hardware goes back to whatever was interrupted)
 }
 
 main {
-    include a code to access the ring buffer and take the written byte 
+    include code to read the ring buffer and take the written byte
 }
-
-

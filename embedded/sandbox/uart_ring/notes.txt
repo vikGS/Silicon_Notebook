@@ -1,0 +1,35 @@
+its time for integrating ring buffer into the equation
+
+what does it solve.
+
+currently main has no access to the char the usart2_handler reads.
+and with one variable, a new byte overwrites the old one if main is busy.
+so we need a common ground, where the isr writes the data and main reads it whenever its free,
+and that can hold several bytes.
+
+we choose a ring buffer: a circular data structure with fixed length, with two indices 'head' and 'tail'
+(free-running uint32_t counters, never reset by hand)
+
+head is where the isr writes into (only the isr writes head)
+tail is where main reads from (only main writes tail)
+empty condition : head == tail
+full condition  : head - tail == SIZE
+
+type uint8_t for buf (raw bytes, bootloader sends binary)
+
+which bits make the isr read dr : rxne or ore
+buffer full : dr must still be read, else rxne stays 1 → isr fires forever (storm) → main starves.
+drop the byte, overflow_count++
+
+
+
+
+Key idea: 
+head and tail are counters, not slot numbers. They only ever go up: 0, 1, 2 … 17, 18 … millions. The mask turns a counter into a slot number.
+
+& 15 keeps only the last 4 bits of the counter, and 4 bits can only count 0–15:
+16	0001 0000	0000	0 ← wraps around
+17	0001 0001	0001	1
+18	0001 0010	0010	2
+
+The counter keeps climbing, but the slot goes 14 → 15 → 0 → 1. That's the "ring".
