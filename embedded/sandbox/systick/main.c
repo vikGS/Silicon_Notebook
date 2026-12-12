@@ -79,7 +79,6 @@ int main(void){
     uint16_t pin1=PIN('B',7);
     gpio_set_mode(pin1,GPIO_MODE_OUTPUT);
 
-    uint16_t pin2 = PIN('B',7);
     systick_init();
     
     uint32_t note=0;
@@ -90,7 +89,7 @@ int main(void){
         
         
         if (glance(&note,prd)){
-            gpio_set_bsrr(pin2,on);
+            gpio_set_bsrr(pin1,on);
             on=!on;
 
         }

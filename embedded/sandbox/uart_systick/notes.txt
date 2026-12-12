@@ -1,0 +1,25 @@
+heres what is different fromt the uart_ring code . 
+a real firmware should be able to handle multiple tasks at parallely , without waiting for one task to complete to move on to other !
+
+that is in our example , our code must be able to blink an led every 500 ms and also be able to receive and transmit data over uart .
+
+it it waits 500ms for led blink and moves to uart , (about 5700 bytes , that is over 115200 baud rate) would be transmitted and our buffer 
+can only store 16 .
+so data is lost 
+
+what is the answer now ?
+it is making our main function a loop that checks every task continously , if not move on :
+
+is it time to blink the led if not move on 
+is there a byte in the buffer , if not then move on 
+
+this is called a superloop ! with cooperative tasks.
+
+what i changed from uart_ring:
+- added systick (LOAD 15999 = 1 ms) + glance with *t += prd
+- led blinks from main every 500 ms, isr doesn't touch it anymore
+- bsrr written only on toggle, not every loop
+
+gotchas:
+- led was on pb7 (f429 pin), f446 is pa5
+- renode timestamps are laptop time, not chip time. sticks was fine
