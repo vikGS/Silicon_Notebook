@@ -7,6 +7,6 @@ MEMORY
 
 __boot_start__ = ORIGIN(boot);
 __boot_size__ = LENGTH(boot);
-__app_start__=ORIGIN(app);
-__app_size__=LENGTH(app);
+__app_start__ = ORIGIN(app);
+__app_size__ = LENGTH(app);
 

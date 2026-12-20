@@ -4,7 +4,7 @@ int main(void){
 __attribute__((noreturn,naked)) void _reset (void){
     extern long _sbss,_ebss,_sdata,_edata,_sidata;
     for(long *dst=&_sbss;dst<&_ebss;dst++) *dst=0;
-    for(long *dst=&_sdata,*src=&_sidata;dst<&_edata;) *dst++=*src++;
+    for(long *dst=&_sdata,*src=&_sidata;dst<&_edata;) *dst++=*src;
 
     main();
     for(;;) (void)0;

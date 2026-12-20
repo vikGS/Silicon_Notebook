@@ -11,6 +11,6 @@ runMacro $reset
 
 sysbus LogPeripheralAccess sysbus.rcc true
 showAnalyzer sysbus.usart2
-
+sysbus AddWatchpointHook 0x40020018 DoubleWord Write "cpu.InfoLog('t=%s BSRR=0x%X' % (cpu.GetMachine().ElapsedVirtualTime.TimeElapsed, value))"
 machine StartGdbServer 3333
 start
