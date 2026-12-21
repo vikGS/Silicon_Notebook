@@ -1,6 +1,8 @@
-.PHONY: all clean
+.PHONY: all clean sim 
 
-all: boot.elf app.bin
+SIM_SCRIPT:= run.resc
+
+all: boot.elf app.bin 
 
 app.bin: app.elf
 	arm-none-eabi-objcopy -O binary app.elf app.bin
@@ -20,3 +22,6 @@ boot.o: boot.c
 
 clean:
 	rm -f app.o boot.o boot.elf app.elf app.bin
+
+sim :app.elf $(SIM_SCRIPT)
+	-ulimit -c 0; renode --console run.resc; 

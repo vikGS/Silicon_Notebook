@@ -1,0 +1,9 @@
+mach clear
+mach create
+machine LoadPlatformDescription @nucleo_f446re_custom.repl
+sysbus LoadELF @app.elf
+sysbus LoadELF @boot.elf
+sysbus.cpu VectorTableOffset 0x08000000
+sysbus LogPeripheralAccess sysbus.rcc true
+
+start
